@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Controle Judicial RHNET</title>
+  <meta name="description" content="Protótipo visual institucional para controle de cumprimento de decisões judiciais no fluxo SEI/RHNET." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <div class="brand">
+        <div class="brand-mark">CJ</div>
+        <div>
+          <strong>Controle Judicial</strong>
+          <span>RHNET</span>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="processos">Processos</button>
+        <button class="nav-item" data-page="importacao">Importação</button>
+        <button class="nav-item" data-page="matriz">Matriz de Ferramentas</button>
+        <button class="nav-item" data-page="seguranca">Segurança e LGPD</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-title">Protótipo visual</span>
+        <span>Dados fictícios e CPF mascarado. Não integrado ao SEI/RHNET.</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Painel institucional</p>
+          <h1>Controle Judicial RHNET</h1>
+          <p class="subtitle">Acompanhamento de decisões judiciais, conferência de processos e status operacional.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn secondary" data-page-target="importacao">Importar planilha</button>
+          <button class="btn primary" id="btnNovoProcesso">Novo processo</button>
+        </div>
+      </header>
+
+      <section id="page-dashboard" class="page active" data-title="Dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="layout-grid">
+          <section class="panel wide">
+            <div class="panel-header">
+              <div>
+                <h2>Distribuição por status</h2>
+                <p>Leitura operacional para priorização da fila.</p>
+              </div>
+            </div>
+            <div id="statusBars" class="status-bars"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Atenção imediata</h2>
+                <p>Pendentes ou aguardando dados.</p>
+              </div>
+            </div>
+            <div id="attentionList" class="attention-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="page-processos" class="page" data-title="Processos">
+        <section class="panel">
+          <div class="panel-header table-header-stack">
+            <div>
+              <h2>Processos</h2>
+              <p>Controle objetivo com os cinco campos essenciais.</p>
+            </div>
+            <div class="filters">
+              <label class="input-label">
+                Busca
+                <input id="searchInput" class="input" type="search" placeholder="Servidor, CPF, processo ou SEI" />
+              </label>
+              <label class="input-label">
+                Status
+                <select id="statusFilter" class="input">
+                  <option value="Todos">Todos</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="process-table">
+              <thead>
+                <tr>
+                  <th>Nome do Servidor</th>
+                  <th>CPF</th>
+                  <th>Número do Processo Judicial</th>
+                  <th>Número do SEI</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="processTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-detalhe" class="page" data-title="Detalhe do Processo">
+        <button class="text-button" data-page-target="processos">← Voltar para processos</button>
+        <section class="panel detail-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Ficha do Processo</h2>
+              <p>Resumo para revisão administrativa.</p>
+            </div>
+            <span id="detailStatusBadge" class="badge">Pendente</span>
+          </div>
+          <div class="detail-grid">
+            <div class="field-card"><span>Nome do Servidor</span><strong id="detailNome"></strong></div>
+            <div class="field-card"><span>CPF</span><strong id="detailCpf"></strong></div>
+            <div class="field-card"><span>Processo Judicial</span><strong id="detailProcesso"></strong></div>
+            <div class="field-card"><span>Número do SEI</span><strong id="detailSei"></strong></div>
+            <label class="input-label field-wide">
+              Origem do recebimento
+              <select id="detailOrigem" class="input">
+                <option>SEI</option>
+                <option>E-mail</option>
+                <option>SEI e E-mail</option>
+                <option>Não confirmado</option>
+              </select>
+            </label>
+            <label class="input-label">
+              Responsável pela revisão
+              <input id="detailResponsavel" class="input" type="text" placeholder="Ex.: CB SILVEIRA" />
+            </label>
+            <label class="input-label">
+              Data da última revisão
+              <input id="detailData" class="input" type="date" />
+            </label>
+            <label class="input-label field-wide">
+              Status
+              <select id="detailStatus" class="input"></select>
+            </label>
+            <label class="input-label field-full">
+              Observação administrativa
+              <textarea id="detailObs" class="input textarea" rows="4" placeholder="Registrar pendência, conferência no RHNET, despacho ou providência."></textarea>
+            </label>
+          </div>
+          <div class="detail-actions">
+            <button class="btn primary" id="saveDetail">Salvar alteração</button>
+            <button class="btn secondary" data-page-target="processos">Cancelar</button>
+          </div>
+        </section>
+        <section class="panel timeline-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Timeline</h2>
+              <p>Histórico visual simulado do fluxo.</p>
+            </div>
+          </div>
+          <ol class="timeline" id="detailTimeline"></ol>
+        </section>
+      </section>
+
+      <section id="page-importacao" class="page" data-title="Importação">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Importação de Planilha XLSX/CSV</h2>
+              <p>Simulação de importação. O protótipo não processa arquivos reais.</p>
+            </div>
+          </div>
+          <div class="upload-box">
+            <div class="upload-icon">XLSX</div>
+            <strong>Arraste uma planilha ou selecione o arquivo</strong>
+            <p>Campos esperados: Nome do Servidor, CPF, Número do Processo Judicial, Número do SEI e Status.</p>
+            <button class="btn secondary" id="fakeImportButton">Selecionar arquivo</button>
+          </div>
+          <div class="validation-grid">
+            <div class="validation-card ok">Campos obrigatórios reconhecidos</div>
+            <div class="validation-card warn">CPF deve ser mascarado ou fictício</div>
+            <div class="validation-card ok">Status validado pela lista permitida</div>
+          </div>
+          <h3 class="section-title">Prévia simulada</h3>
+          <div class="table-wrap compact">
+            <table class="process-table">
+              <thead>
+                <tr><th>Nome do Servidor</th><th>CPF</th><th>Processo</th><th>SEI</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Servidor Fictício 01</td><td>***.***.001-**</td><td>0000001-00.2026.8.09.0001</td><td>202600000000001</td><td><span class="badge status-pendente">Pendente</span></td></tr>
+                <tr><td>Servidor Fictício 02</td><td>***.***.002-**</td><td>0000002-00.2026.8.09.0001</td><td>202600000000002</td><td><span class="badge status-em-revisao">Em revisão</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-matriz" class="page" data-title="Matriz de Ferramentas">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Matriz de Ferramentas</h2>
+              <p>Guia de uso operacional no fluxo SEI/RHNET.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="process-table matrix-table">
+              <thead>
+                <tr><th>Prioridade</th><th>Ferramenta</th><th>Uso indicado</th><th>Uso no fluxo SEI/RHNET</th><th>Cuidados</th></tr>
+              </thead>
+              <tbody id="matrixBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-seguranca" class="page" data-title="Segurança e LGPD">
+        <section class="panel security-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Segurança, LGPD e uso institucional</h2>
+              <p>Diretrizes mínimas para evitar exposição indevida de dados pessoais.</p>
+            </div>
+          </div>
+          <div class="security-grid">
+            <article>
+              <h3>Dados do protótipo</h3>
+              <p>Este painel usa dados fictícios e CPFs mascarados. Não há conexão real com SEI, RHNET, e-mail institucional ou base de folha.</p>
+            </article>
+            <article>
+              <h3>Uso real recomendado</h3>
+              <p>Em produção, exigir autenticação, perfil de acesso, registro de alterações, trilha de auditoria e ambiente restrito.</p>
+            </article>
+            <article>
+              <h3>Revisão humana</h3>
+              <p>Todo lançamento, cancelamento ou resposta oficial deve ser validado por servidor responsável antes de qualquer ato administrativo.</p>
+            </article>
+          </div>
+          <div class="risk-box">
+            <strong>Alerta:</strong> não disponibilizar publicamente planilhas contendo CPF completo, decisões judiciais, dados bancários, pensionistas ou informações funcionais.
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
